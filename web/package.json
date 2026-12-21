@@ -1,1 +1,23 @@
-{"name":"fling-web","version":"2.0.0","private":true,"type":"module","scripts":{"build":"tsc --noEmit && vite build"},"dependencies":{"react":"^19.2.3","react-dom":"^19.2.3","lucide-react":"^0.525.0","@stomp/stompjs":"^7.2.0"},"devDependencies":{"@types/react":"^19","@types/react-dom":"^19","typescript":"^5.9.3","vite":"^7.3.0","tailwindcss":"^4.2.1","@tailwindcss/vite":"^4.2.1"}}
+{
+  "name": "fling-web",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "lucide-react": "^0.525.0",
+    "@stomp/stompjs": "^7.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "tailwindcss": "^4.2.1",
+    "@tailwindcss/vite": "^4.2.1"
+  }
+}

@@ -18,7 +18,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.filter.OncePerRequestFilter;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -46,6 +46,7 @@ class Security {
             .authorizeHttpRequests(a->a.requestMatchers("/api/bootstrap","/api/auth/**","/","/index.html","/assets/**","/error").permitAll()
             .anyRequest().authenticated())
             .exceptionHandling(c->c.authenticationEntryPoint((req,res,e)->res.setStatus(401)))
+            // Authenticate each request after session management so the CSRF token survives API calls.
             .addFilterBefore(new OncePerRequestFilter(){
                 @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
                     throws ServletException,IOException{
@@ -63,7 +64,7 @@ class Security {
                         }
                     chain.doFilter(req,res);
                 }
-            },AnonymousAuthenticationFilter.class).build();
+            },AuthorizationFilter.class).build();
     }
     boolean valid(String id,String ticket){
         return db.queryForObject("select count(*) from tickets where member_id=? and id=? and expiry>?",Integer.class,id,ticket,System.currentTimeMillis())==1;
