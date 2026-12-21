@@ -17,6 +17,10 @@ class FlingTest {
         var poll=new Fling.Event("poll","");
         api.act(id,join,b);
         assertThrows(ResponseStatusException.class,()->api.act(id,join,new MockHttpSession()));
+        assertThrows(ResponseStatusException.class,()->api.act(id,like,a));
+        assertThrows(ResponseStatusException.class,()->api.introduce(id,new Fling.Intro("Test",17,"Coffee"),a));
+        api.introduce(id,new Fling.Intro("A",26,"Books"),a);
+        api.introduce(id,new Fling.Intro("B",27,"Coffee"),b);
         api.act(id,like,a);
         assertThrows(ResponseStatusException.class,()->api.act(id,offer,a));
         api.act(id,like,b);
