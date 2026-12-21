@@ -53,6 +53,14 @@ async function start(){
 on('invite',start);on('open',start);
 on('copy',async()=>{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copied ✓'});
 on('join',async()=>{await send('join');show('join',false);poll()});
+$('intro').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const res=await fetch('/api/rooms/'+room+'/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('nickname').value.trim(),age:Number($('age').value),bio:$('bio').value.trim()})});
+    if(!res.ok)throw Error('Check your profile details. Both participants must be 18 or older.');
+    show('intro',false);say('');
+  }catch(err){say(err.message)}
+};
 on('like',async()=>{await send('like');show('like',false)});
 on('leave',async()=>{
   clearTimeout(timer);stop();
@@ -71,11 +79,20 @@ $('form').onsubmit=async e=>{
 async function poll(){
   try{
     const r=await send('poll');host=r.host;
-    $('status').textContent=r.matched?'♥ Mutual match · Chat is open':!r.joined?'Waiting for your guest…':r.liked?'Waiting for the other person to match…':'Two people here. Match to unlock chat and calls.';
-    show('sharing',host&&!r.joined);show('like',r.joined&&!r.liked);show('paired',r.matched);
+    const other=r.other;
+    $('status').textContent=r.matched?'♥ It’s a match! Say hello or start a voice date.':!r.introduced?'Create your 18+ dating profile to begin.':!r.joined?'Share your invite with one person.':!other?'Waiting for your date’s profile…':r.liked?'Like sent. Chat unlocks if they like you back.':'See a spark? Like their profile or end the introduction.';
+    show('intro',!r.introduced);
+    show('sharing',host&&r.introduced&&!r.joined);
+    show('date',!!other&&r.introduced);
+    if(other){
+      $('theirName').textContent=other.name+', '+other.age;
+      $('theirBio').textContent='My ideal first date: '+other.bio;
+    }
+    show('like',!!other&&r.introduced&&!r.liked);show('paired',r.matched);
+    $('leave').textContent=r.matched?'Unmatch':other?'Pass & leave':'End introduction';
     for(const event of r.events)await receive(event);
   }catch(e){
-    if([403,404].includes(e.status)){stop();show('paired',false);show('sharing',false);show('like',false);$('status').textContent=e.message;return}
+    if([403,404].includes(e.status)){stop();show('date',false);show('intro',false);show('paired',false);show('sharing',false);show('like',false);$('status').textContent=e.message;return}
     say(e.message);
   }
   timer=setTimeout(poll,1200);
@@ -128,7 +145,7 @@ on('call',async()=>{
   }catch(e){stop();throw e}finally{$('call').disabled=false}
 });
 async function receive({type,data}){
-  if(type==='chat')return line('Guest',data);
+  if(type==='chat')return line($('theirName').textContent,data);
   if(type==='hangup')return stop();
   if(type==='ready'&&host){ready=true;return offer()}
   if(!pc)return;
@@ -166,7 +183,7 @@ async function init(){
   const token=location.hash.slice(1);
   if(/^[a-f0-9-]{36}$/.test(token)){
     room=token;roomView();show('join',true);
-    $('status').textContent='You have a private invitation. Join only if you trust the sender. No microphone or screen is shared when joining.';
+    $('status').textContent='You have a dating invitation. Adults only. Join only if you trust the sender. No microphone or screen is shared when joining.';
     return;
   }
   profiles=await api('profiles');
