@@ -75,7 +75,7 @@ public class Fling {
                 if(host)r.hostLikes=true;else r.guestLikes=true;
             }
             case "join","poll" -> {}
-            case "offer","answer","ice","hangup","chat" -> {
+            case "ready","offer","answer","ice","hangup","chat" -> {
                 if(!r.hostLikes || !r.guestLikes)throw new ResponseStatusException(FORBIDDEN);
                 if(e.data==null || e.data.length()>("chat".equals(e.type)?500:24000))
                     throw new ResponseStatusException(BAD_REQUEST);
