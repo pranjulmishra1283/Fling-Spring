@@ -1,29 +1,382 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fling · Dating & matches</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#26243b;font:16px/1.5 system-ui}main,nav{width:min(1050px,92%);margin:auto}nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav{padding:23px 0;border-bottom:1px solid #dfdbd4;justify-content:space-between}.logo,h1,h2{font:normal 48px/1.04 Georgia;letter-spacing:-2px;margin:0}.logo{font:bold italic 40px Georgia;color:#b03946}h2{font-size:38px}small,.muted{color:#696578}button,input,select{font:inherit;color:inherit;border:1px solid #ddd8d0;border-radius:30px;background:white;padding:11px 19px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#bd4452}button:disabled{opacity:.5;cursor:default}.hot{background:#b63449;color:white;border-color:transparent}.dark{background:#2a283f;color:white}.clear{background:transparent;border-color:transparent}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin:24px 0}.panel{border-radius:25px;background:white;padding:26px;border:1px solid #e5e0da;overflow:hidden}.intro{margin-top:36px;justify-content:space-between}.art{height:230px;position:relative;overflow:hidden;background:linear-gradient(145deg,var(--sky),#ffdeb2);isolation:isolate}.art:before,.art:after{content:'';position:absolute;bottom:-70%;left:-25%;width:130%;height:125%;background:var(--hill);transform:rotate(12deg);border-radius:50%}.art:after{left:11%;bottom:-82%;transform:rotate(-18deg);background:#302d49}.sun{position:absolute;background:#fff5cf;width:126px;height:126px;border-radius:50%;top:14%;right:17%}.art span{position:absolute;top:18px;left:22px;background:#fff9eddb;padding:6px 15px;border-radius:25px;font-size:13px}.art i{position:absolute;z-index:1;color:#fff9ed;bottom:-16px;left:25px;font:italic 105px Georgia}#card{padding:0}.tag{background:#f3eff8;padding:6px 13px;border-radius:18px;font-size:14px}.pad{padding:24px}.actions{margin-top:22px}.actions button{flex:1}.aside{display:grid;gap:18px;align-content:start}.invite{background:#302d49;color:#fff5e9}.invite button{background:#ffcfb0;color:#34243a;border:0}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:14px}.person{border-top:1px solid #eee;padding:12px 0}#room{margin:30px 0}#room h2{margin-bottom:15px}#log{max-height:230px;overflow:auto;overflow-wrap:anywhere}#log p{background:#f5f2f8;padding:9px 13px;border-radius:12px}#msg,#link{min-width:120px;flex:1}video{width:100%;max-height:60vh;background:#232235;border-radius:14px}#preview{max-width:240px}#error{color:#a52335}footer{font-size:14px;padding:0 0 24px}button:focus-visible{outline:3px solid #7287cb}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}h1{font-size:39px}.panel,.pad{padding:18px}#card{padding:0}.art{height:185px}button,select{padding:10px 13px}nav{padding:12px 0}.logo{font-size:32px}.intro{margin-top:22px}}
-</style></head>
-<body><nav><div class="logo">fling.</div><div class="row"><button class="clear" id="home">Discover</button><button class="dark" id="open">Invite a date ♡</button></div></nav>
-<main><p id="error" role="alert"></p>
-<div id="discover"><div class="row intro"><h1>Find your spark.</h1><select id="filter" aria-label="Filter by interest"><option value="">All interests</option></select></div>
-<div class="grid"><article id="card" class="panel" aria-live="polite"></article><aside class="aside">
-<div class="panel invite"><div class="eyebrow">Dating · 18+</div><h2>Have a crush?</h2><p>Exchange dating profiles with someone you know. If you both like each other, start a conversation or plan a virtual date.</p><button id="invite">Share a dating invite ↗</button></div>
-<div class="panel"><div class="eyebrow">Demo matches</div><div id="matches" aria-live="polite"></div></div>
-</aside></div><footer class="muted">18+ demo · Practice with fictional profiles or invite a real date. Live chat and calls unlock after mutual likes.</footer></div>
-<section id="room" class="panel" hidden><div class="row" style="justify-content:space-between"><h2>Dating invite</h2><button id="leave">End introduction</button></div>
-<p id="status" role="status"></p>
-<div id="sharing" hidden><div class="row"><input id="link" readonly aria-label="Invitation link"><button id="copy">Copy invite</button></div><p>Share only with someone you trust. The first other browser to join takes the second seat. No identity verification.</p></div>
-<button class="hot" id="join" hidden>Accept introduction</button><form id="intro" hidden>
-<h3>Your dating profile</h3><p>Use a nickname. This profile will be visible to the person who joins through your link. Adults only.</p>
-<div class="row"><label>First name <input id="nickname" required maxlength="30" pattern=".*\S.*"></label><label>Age <input id="age" type="number" required min="18" max="110"></label></div>
-<p><label>My ideal first date <input id="bio" required maxlength="160" pattern=".*\S.*" placeholder="Coffee and a walk…"></label></p>
-<button class="hot">Share my profile</button></form>
-<div id="date" hidden><h2 id="theirName"></h2><p id="theirBio"></p></div>
-<button id="like" class="hot" hidden>♡ Like</button>
-<div id="paired" hidden><p class="muted">Use headphones. Both people must join audio. Direct calls can expose your network address to the other person. Share only the window you intend to show.</p>
-<div class="row"><button id="call" class="hot">Join audio</button><button id="mute" hidden>Mute</button><button id="screen" hidden>Share screen</button><button id="end" hidden>End call</button></div>
-<p id="connection" role="status"></p><audio id="sound" autoplay controls hidden></audio><video id="remote" autoplay playsinline muted controls hidden></video><video id="preview" muted autoplay playsinline hidden></video>
-<div id="log" aria-live="polite"></div><form class="row" id="form"><input id="msg" placeholder="Write a message" aria-label="Message" maxlength="500" autocomplete="off" required><button class="dark">Send</button></form></div>
-<p class="muted">Introductions close when either person leaves or after 30 minutes of inactivity. Chat history is temporary.</p></section></main>
-<script src="app.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff9f8" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Fling · Dating & matches</title>
+    <link
+      rel="preload"
+      as="font"
+      href="/assets/jakarta.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path
+          d="M12 21C10 19.5 2 14 2 8.6a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3C22 14 14 19.5 12 21Z"
+        />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="m16.3 7.7-2.6 6-6 2.6 2.6-6z" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.4Q12 12.3 12 14M12 17h.01" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="m5 5 14 14M19 5 5 19" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="9" cy="7.5" r="4" />
+        <path d="M2 20v-1a7 5 0 0 1 14 0v1m3-12v6m-3-3h6" />
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24">
+        <path d="m3 10 18-7-6.7 18-3.5-7.7zM11 13 21 3" />
+      </symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24">
+        <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+        <circle cx="8.5" cy="7" r="2.5" />
+        <circle cx="15.5" cy="17" r="2.5" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.7" />
+      </symbol>
+      <symbol id="i-Books" viewBox="0 0 24 24">
+        <path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" />
+      </symbol>
+      <symbol id="i-Music" viewBox="0 0 24 24">
+        <path d="M8 18V6l12-3v12" />
+        <ellipse cx="5" cy="18" rx="3" ry="2.6" />
+        <ellipse cx="17" cy="15" rx="3" ry="2.6" />
+      </symbol>
+      <symbol id="i-Coffee" viewBox="0 0 24 24">
+        <path
+          d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1h2a3 3 0 0 1 0 6h-2M6 3v2m4-2v2m4-2v2"
+        />
+      </symbol>
+      <symbol id="i-Art" viewBox="0 0 24 24">
+        <path d="M14 4a9 9 0 1 0-3 17q4 0 2-4c-1-4 8 1 8-6q0-6-7-7Z" />
+        <path stroke-width="3" d="M7 12h.1M10 8h.1M16 9h.1" />
+      </symbol>
+      <symbol id="i-Food" viewBox="0 0 24 24">
+        <path d="M3 3v6q4 5 8 0V3M7 3v18m13 0V3q-6 3-5 11h5" />
+      </symbol>
+      <symbol id="i-Travel" viewBox="0 0 24 24">
+        <path d="m3 8 6 1 7-6q5-2 4 3l-6 7 1 7-2 1-3-6-5 3-2-2 4-4-6-3Z" />
+      </symbol>
+      <symbol id="i-Sport" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M4 8q9 1 9-5m7 13q-9-1-9 5M6 19 19 6" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="3" />
+        <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" />
+      </symbol>
+      <symbol id="i-call" viewBox="0 0 24 24">
+        <path
+          d="m6 3 3 5-2 3c2 3 3 4 6 6l3-2 5 3c0 4-4 4-6 3A21 21 0 0 1 3 9Q1 3 6 3Z"
+        />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5V3H4v12h1" />
+      </symbol>
+    </svg>
+    <header>
+      <nav>
+        <div class="brand" aria-label="Fling">
+          <svg viewBox="0 0 40 38" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M20 36C17 33 1 23 1 12 1 1 14-2 20 8 26-2 39 1 39 12c0 11-16 21-19 24Z"
+            />
+            <path
+              fill="none"
+              stroke="white"
+              stroke-linecap="round"
+              stroke-width="3.5"
+              d="M9 17Q17 2 20 17t10-4"
+            /></svg
+          >fling<span>.</span>
+        </div>
+        <div class="tabs">
+          <button id="home" aria-current="page">
+            <svg><use href="#i-compass" /></svg>Discover
+          </button>
+          <button id="help">
+            <svg><use href="#i-help" /></svg>How it works
+          </button>
+        </div>
+        <button class="hot" id="open">
+          <svg><use href="#i-user" /></svg>Invite a date
+        </button>
+        <span id="roomNav" hidden
+          ><svg><use href="#i-lock" /></svg> Private invite</span
+        >
+      </nav>
+    </header>
+    <main>
+      <p id="error" role="alert"></p>
+      <div id="notice" role="status" hidden>
+        <svg class="filled"><use href="#i-heart" /></svg
+        ><span id="matchedName"></span>
+      </div>
+      <div id="discover">
+        <div class="headline">
+          <h1>Find your <em>spark.</em></h1>
+          <div class="filter">
+            <svg><use href="#i-filter" /></svg
+            ><select id="filter" aria-label="Filter by interest">
+              <option value="">All interests</option></select
+            ><svg><use href="#i-down" /></svg>
+          </div>
+        </div>
+        <div class="grid">
+          <article id="card" aria-live="polite" aria-label="Profile discovery">
+            <div class="loading">Finding profiles…</div>
+          </article>
+          <aside>
+            <section class="invite panel">
+              <svg class="letter" viewBox="0 0 210 183" aria-hidden="true">
+                <path
+                  d="M210 7c-54 47-48-19-24-1 19 16-62 36-93 46S32 104 15 78c-15-21 26-27 23 4-2 13-13 29-35 37"
+                  stroke="#cc5e7d"
+                  stroke-width="2"
+                  stroke-dasharray="5 6"
+                  fill="none"
+                />
+                <g
+                  transform="rotate(13 114 102)"
+                  stroke="#b4345c"
+                  stroke-width="2.2"
+                  stroke-linejoin="round"
+                >
+                  <path fill="#dc3d69" d="m50 78 60-51q6-6 12 0l60 51v74H50z" />
+                  <rect
+                    x="60"
+                    y="50"
+                    rx="7"
+                    width="110"
+                    height="80"
+                    fill="#fff5ef"
+                  />
+                  <path
+                    fill="#f6366a"
+                    stroke="none"
+                    d="M115 103q-40-26-21-37 13-7 21 6 7-13 21-6 18 12-21 37Z"
+                  />
+                  <path
+                    d="M50 78l66 47 66-47v73q0 6-6 6H56q-6 0-6-6Z"
+                    fill="#ff94aa"
+                  />
+                  <path
+                    d="m51 154 57-45q8-6 16 0l57 45q0 3-6 3H56q-5 0-5-3Z"
+                    fill="#ffb5c4"
+                  />
+                </g>
+                <g fill="#ce315c">
+                  <path
+                    d="M63 15q0 14 13 16-13 2-13 17-2-15-14-17 12-2 14-16ZM189 46q0 10 10 11-10 1-10 12-2-11-10-12 8-1 10-11Z"
+                  />
+                  <circle cx="38" cy="16" r="3" />
+                </g>
+              </svg>
+              <h2>Have a<br /><em>crush?</em></h2>
+              <p>
+                Send a private invite. If you both like each other, chat or
+                start a voice date.
+              </p>
+              <button id="invite" class="ink">
+                Share a dating invite<svg><use href="#i-arrow" /></svg>
+              </button>
+            </section>
+            <section class="panel connections">
+              <div class="heading">
+                <svg class="hearts"><use href="#i-heart" /></svg>
+                <h2>Your matches</h2>
+                <span id="count">0</span>
+              </div>
+              <div id="matches" aria-live="polite"></div>
+            </section>
+          </aside>
+        </div>
+        <footer>
+          <span>18+</span> Demo profiles are fictional. Use an invite to meet
+          someone you know.
+        </footer>
+      </div>
+      <section id="room" hidden>
+        <div class="room-top">
+          <h1 id="roomTitle">Dating <em>invite.</em></h1>
+          <button id="leave" class="quiet">End introduction</button>
+        </div>
+        <div class="panel room-panel">
+          <div id="status" role="status">Preparing your invite…</div>
+          <div id="sharing" hidden>
+            <div class="row">
+              <input id="link" readonly aria-label="Invitation link" /><button
+                id="copy"
+                class="ink"
+              >
+                <svg><use href="#i-copy" /></svg>Copy invite
+              </button>
+            </div>
+            <p class="muted">
+              Only send this link to someone you trust. The first other browser
+              to join gets the second seat. Identities aren’t verified.
+            </p>
+          </div>
+          <button class="hot" id="join" hidden>
+            Accept introduction <svg><use href="#i-arrow" /></svg>
+          </button>
+          <form id="intro" hidden>
+            <div class="fields">
+              <label
+                >First name<input
+                  id="nickname"
+                  autocomplete="off"
+                  required
+                  maxlength="30"
+                  pattern=".*\S.*"
+                  placeholder="Name or nickname"
+              /></label>
+              <label
+                >Age<input
+                  id="age"
+                  type="number"
+                  inputmode="numeric"
+                  required
+                  min="18"
+                  max="110"
+                  placeholder="18+"
+              /></label>
+            </div>
+            <label
+              >My ideal first date<textarea
+                id="bio"
+                required
+                maxlength="160"
+                rows="3"
+                placeholder="Coffee, a long walk and a bookshop detour…"
+              ></textarea>
+            </label>
+            <div class="submit-row">
+              <p class="muted">
+                <svg><use href="#i-lock" /></svg>Visible to your invite partner
+              </p>
+              <button class="hot">
+                Share my profile <svg><use href="#i-arrow" /></svg>
+              </button>
+            </div>
+          </form>
+          <div id="date" hidden>
+            <span id="initial"></span>
+            <div>
+              <h2 id="theirName"></h2>
+              <p id="theirBio"></p>
+            </div>
+          </div>
+          <button id="like" class="hot" hidden>
+            <svg class="filled"><use href="#i-heart" /></svg>Like
+          </button>
+          <div id="paired" hidden>
+            <div class="row call-row">
+              <button id="call" class="ink">
+                <svg><use href="#i-call" /></svg>Join audio</button
+              ><button id="mute" hidden>Mute</button
+              ><button id="screen" class="ink" hidden>Share screen</button
+              ><button id="end" class="quiet" hidden>End call</button>
+            </div>
+            <p id="connection" role="status"></p>
+            <p class="muted safety">
+              Both people must join audio to share screens. Direct calls can
+              reveal your network address to your match. Share only the window
+              you intend to show.
+            </p>
+            <audio id="sound" autoplay controls hidden></audio>
+            <video
+              id="remote"
+              autoplay
+              playsinline
+              muted
+              controls
+              hidden
+            ></video>
+            <video id="preview" muted autoplay playsinline hidden></video>
+            <div
+              id="log"
+              role="log"
+              aria-live="polite"
+              aria-label="Conversation"
+            ></div>
+            <form class="row" id="form">
+              <input
+                id="msg"
+                placeholder="Write a message…"
+                aria-label="Message"
+                maxlength="500"
+                autocomplete="off"
+                required
+              />
+              <button class="hot" aria-label="Send">
+                <svg><use href="#i-send" /></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+        <p class="muted footnote">
+          Your chat is temporary. The introduction ends when either person
+          leaves or after 30 minutes of inactivity.
+        </p>
+      </section>
+    </main>
+    <dialog id="guide" aria-labelledby="guideHeading">
+      <button id="dismiss" aria-label="Close">
+        <svg><use href="#i-x" /></svg>
+      </button>
+      <h2 id="guideHeading">How it <em>works.</em></h2>
+      <ol>
+        <li>
+          <b>Explore the demo</b>
+          <p>
+            Filter fictional profiles by interest, then like or pass. Demo
+            matches can’t chat or answer calls.
+          </p>
+        </li>
+        <li>
+          <b>Invite a real date</b>
+          <p>
+            Choose “Invite a date”, complete your profile and send the link to
+            one trusted adult. Testing by yourself? Open the invite in a private
+            browser window.
+          </p>
+        </li>
+        <li>
+          <b>Match and talk</b>
+          <p>
+            Both people need to like each other to chat. Select “Join audio” on
+            both devices for a voice date. Once connected, you can share a tab
+            or window on desktop.
+          </p>
+        </li>
+      </ol>
+      <button id="gotIt" class="hot">Got it</button>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
