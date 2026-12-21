@@ -1,26 +1,56 @@
-# Fling · A dating App
+# Fling
 
-[Open Fling · Live dating demo](https://fling-pranjul.onrender.com) · Java 21 · Spring Boot · WebRTC · Docker
+[Open the dating demo](https://fling-pranjul.onrender.com) · Java 21 · Spring Boot · React · TypeScript · PostgreSQL · WebRTC
 
-A standalone Java 21 implementation inspired by the discovery flow of [the earlier Fling fork](https://github.com/pranjulmishra1283/Fling). All discovery profiles are fictional. Live calls require another person.
+Fling is a standalone dating app for adults. Members choose who can discover them. Two likes open a private conversation where either person can suggest a voice date. Sharing a screen is a separate choice during a connected call.
 
-## Try a virtual date
+The portraits on the welcome page are fictional examples. Discovery shows registered members only. Use test details and sample images for this portfolio demo. The free Render database expires after 30 days.
 
-1. Open **Share a dating invite**, create a dating profile and send the link privately to a trusted adult. Use two different browsers or devices. Tabs in the same browser profile share a session.
-2. The guest selects **Accept introduction** and creates a profile. Each person selects **Like**. Only then does the server allow messages and call signaling.
-3. Select **Join audio** on both devices, allow microphone access and use headphones. After connection, select **Share screen** in a desktop browser and choose a single tab or window. Use **Stop sharing** to keep talking without video.
-4. **End call** stops media. **Unmatch** ends the room for both participants.
+## Try it with two accounts
 
-## How it works
+1. Open Fling in a normal window and a private window, or use two devices with headphones. Create a different username in each and save each recovery key privately.
+2. Complete both profiles. Choose **Everyone** under **Show me**, pick an interest and enable **Show me in Discover**. Set a distinctive test city on both profiles to find each other with **Filters**.
+3. Refresh **Discover** in the first window. Tap **Like** on each other's cards. Only the second like creates the match.
+4. Open **Matches** in the first window and select the other profile. Type and send a message. Watch the typing indicator and read receipt.
+5. Tap the phone, confirm and allow microphone access. The other person can decline or accept. After **Voice connected**, choose **Share screen** in a supported desktop browser and select a single test tab. **Stop sharing** keeps the audio call going.
+6. End the call. Open the shield in chat and select **Unmatch**. The conversation disappears for both people. Remove test accounts from **Profile** when done.
 
-Spring Boot serves the frontend and REST endpoints on one origin. Discovery choices live in the HTTP session. A randomly generated invite travels in the URL fragment. The first separate session to accept the invitation claims the guest role. There is no identity verification. Never post invitation links publicly.
+## Architecture
 
-The server checks both session IDs and mutual consent before queuing messages or WebRTC signals. Browsers poll for signaling and chat. Audio and shared video travel directly between peers. Chat is visible to the server. Direct connections may reveal network addresses. Google STUN helps with address discovery. There is no TURN relay, so calls can fail on restrictive networks.
+| Area | Implementation |
+| --- | --- |
+| Client | React, TypeScript, Vite and Tailwind CSS. Spring serves the production build and API on the same origin. |
+| Sign-in | Spring Security, BCrypt, CSRF protection and HTTP-only JWT cookies with revocable database tickets. Password recovery rotates the key and revokes existing tickets. |
+| Discovery | Mutual preferences, age, city and interests. Visibility is opt-in. Passing is reversible. Blocking, reporting and unmatching remove contact. |
+| Data | Spring JDBC and PostgreSQL with transactional row locking for competing likes and messages. One resized, re-encoded photo per member with access checks. |
+| Live updates | Authenticated STOMP over WebSocket delivers update notifications. Clients fetch chat and signaling data through authorized endpoints, with a polling fallback. |
+| Calls | Peer-to-peer WebRTC. Audio, mute, separate screen consent, local preview and call teardown. The server checks the match when sending and fetching signals. |
 
-This is a single-instance demo with in-memory rooms and no durable history. Rooms expire after 30 minutes without activity or on restart. Refreshing interrupts a call. The demo has no moderation or account system. Use sample data only.
+## Run locally
 
-## Run and test
+Use Docker with the bundled local H2 database, then open [localhost](http://localhost:8080).
 
-Use Java 21 with Maven 3.9. Run `mvn verify` and `mvn spring-boot:run`, then open http://localhost:8080. Remote microphone and screen capture require HTTPS.
+```sh
+docker build -t fling .
+docker run --rm -p 127.0.0.1:8080:8080 fling
+```
 
-For Docker, run `docker build -t fling .` and `docker run --rm -p 8080:8080 fling`.
+The local database lives inside this disposable container. To use PostgreSQL, export a private PostgreSQL connection URL as `DATABASE_URL` and add `-e DATABASE_URL` to the run command. TLS is required by default. Use `sslmode=disable` only for a local test server without TLS.
+
+To run without Docker, use Java 21, Maven 3.9 and Node.js 24.
+
+```sh
+(cd web && npm ci && npm run build)
+mvn clean verify
+java -jar target/fling-1.0.0.jar --spring.web.resources.static-locations="file:$PWD/web/dist/,classpath:/static/"
+```
+
+The Maven suite covers authentication, CSRF, profile visibility, mutual likes, delivery permissions, receipts, blocking and unmatching. The frontend build type-checks the React app.
+
+## Deploy and operate
+
+Deploy the Dockerfile as a single web service. On Render, set `DATABASE_URL` to the internal URL of a same-region PostgreSQL database. The app initializes the schema on startup and refuses to start on Render without the database variable. Keep credentials out of source control. Optional Google sign-in requires a Google web client with the deployed origin and `GOOGLE_CLIENT_ID`. Username sign-in and key recovery work independently.
+
+This is a portfolio demo. Age is self-declared. Reports are recorded without a live moderation team. Chat is stored on the server and is not end-to-end encrypted. Only share a window you intend the other person to see. Direct calls can expose network addresses. HTTPS is required outside localhost. Google STUN helps establish calls. Restrictive networks may need a TURN relay, which is not configured here.
+
+A restart ends calls and requires members to sign in again. Accounts, photos and chats remain in the configured database while it is available. Before public use, provide durable storage and backups, a moderation process, a TURN service and shared signaling for multiple instances.
