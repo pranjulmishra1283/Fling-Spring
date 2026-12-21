@@ -2,12 +2,12 @@
 
 A standalone Java 21 implementation inspired by the discovery flow of [the earlier Fling fork](https://github.com/pranjulmishra1283/Fling). All discovery profiles are fictional. Live calls require another person.
 
-## Try it with a friend
+## Try a virtual date
 
-1. Open **Create private room** and send the link privately to a trusted adult. Use two different browsers or devices. Tabs in the same browser profile share a session.
-2. The guest selects **Join this room**. Each person selects **Match**. Only then does the server allow messages and call signaling.
+1. Open **Share a dating invite**, create a dating profile and send the link privately to a trusted adult. Use two different browsers or devices. Tabs in the same browser profile share a session.
+2. The guest selects **Accept introduction** and creates a profile. Each person selects **Like**. Only then does the server allow messages and call signaling.
 3. Select **Join audio** on both devices, allow microphone access and use headphones. After connection, select **Share screen** in a desktop browser and choose a single tab or window. Use **Stop sharing** to keep talking without video.
-4. **End call** stops media. **Leave & close room** ends the room for both participants.
+4. **End call** stops media. **Unmatch** ends the room for both participants.
 
 ## How it works
 
