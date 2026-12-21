@@ -196,9 +196,11 @@ export function Recovery({ code, done }: { code: string; done: () => void }) {
   );
 }
 export function Access({
+  temporaryStorage,
   google,
   logged,
 }: {
+  temporaryStorage: boolean;
   google: string;
   logged: (key?: string) => void;
 }) {
@@ -408,8 +410,10 @@ export function Access({
             )}
             {mode === "signup" && (
               <small className="warning">
-                Portfolio demo. Use test details only. The free database expires
-                30 days after setup and can lose accounts, photos and messages.
+                Portfolio demo. Use test details only.{" "}
+                {temporaryStorage
+                  ? "The free database expires 30 days after setup and can lose accounts, photos and messages."
+                  : "Use a sample photo and keep personal information out of chats."}
               </small>
             )}
             {error && (

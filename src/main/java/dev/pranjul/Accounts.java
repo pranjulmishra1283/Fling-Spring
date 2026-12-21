@@ -28,6 +28,12 @@ class Accounts {
   final BCryptPasswordEncoder encoder;
   final String clientId;
   final String dummy;
+
+  @Value("${FLING_READ_ONLY:false}")
+  boolean paused;
+
+  private final boolean temporaryStorage;
+
   private final Map<String, Integer> attempts = new ConcurrentHashMap<>();
   private final JwtDecoder google =
       NimbusJwtDecoder.withJwkSetUri("https://www.googleapis.com/oauth2/v3/certs").build();
@@ -39,6 +45,9 @@ class Accounts {
       @Value("${GOOGLE_CLIENT_ID:}") String clientId) {
     this.security = security;
     this.db = db;
+    temporaryStorage =
+        db.getDataSource() instanceof com.zaxxer.hikari.HikariDataSource source
+            && source.getJdbcUrl().startsWith("jdbc:postgresql://dpg-");
     this.encoder = encoder;
     this.clientId = clientId;
     dummy = encoder.encode(UUID.randomUUID().toString());
@@ -62,7 +71,17 @@ class Accounts {
 
   @GetMapping("/bootstrap")
   Map<String, Object> bootstrap(CsrfToken token, Authentication a) {
-    return Map.of("csrf", token.getToken(), "signedIn", a != null, "google", clientId);
+    return Map.of(
+        "csrf",
+        token.getToken(),
+        "signedIn",
+        a != null,
+        "google",
+        clientId,
+        "maintenance",
+        paused,
+        "temporaryStorage",
+        temporaryStorage);
   }
 
   record Credentials(

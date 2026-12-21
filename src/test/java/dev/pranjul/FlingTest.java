@@ -20,7 +20,9 @@ import org.springframework.web.server.ResponseStatusException;
     properties = {
       "spring.datasource.url=jdbc:h2:mem:verification;MODE=PostgreSQL",
       "RENDER=false",
-      "DATABASE_URL="
+      "DATABASE_URL=",
+      "FLING_IMPORT_URL=",
+      "FLING_READ_ONLY=false"
     })
 @AutoConfigureMockMvc
 class FlingTest {

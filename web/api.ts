@@ -30,7 +30,13 @@ export type Signal = {
   sent: number;
   call: string;
 };
-export type Bootstrap = { signedIn: boolean; csrf: string; google: string };
+export type Bootstrap = {
+  temporaryStorage: boolean;
+  maintenance: boolean;
+  signedIn: boolean;
+  csrf: string;
+  google: string;
+};
 export const interests = [
   "Books",
   "Music",

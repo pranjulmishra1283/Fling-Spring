@@ -276,7 +276,7 @@ class Dating {
     var results =
         db.query(
             """
-            select * from chats where ((sender=? and recipient=?) or (sender=? and recipient=?)) and seq<?
+            select seq,sender,body,sent,seen from chats where ((sender=? and recipient=?) or (sender=? and recipient=?)) and seq<?
             order by seq desc limit 100
             """,
             (r, i) ->

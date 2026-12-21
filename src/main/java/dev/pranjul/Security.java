@@ -45,7 +45,8 @@ class Security {
   }
 
   @Bean
-  SecurityFilterChain filter(HttpSecurity http) throws Exception {
+  SecurityFilterChain filter(HttpSecurity http, @Value("${FLING_READ_ONLY:false}") boolean paused)
+      throws Exception {
     return http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .headers(
             h ->
@@ -81,6 +82,16 @@ class Security {
               protected void doFilterInternal(
                   HttpServletRequest req, HttpServletResponse res, FilterChain chain)
                   throws ServletException, IOException {
+                if (paused && !Set.of("GET", "HEAD", "OPTIONS").contains(req.getMethod())) {
+                  res.setStatus(503);
+                  res.setHeader("Retry-After", "120");
+                  res.setContentType("application/json");
+                  res.getWriter()
+                      .write(
+                          "{\"message\":\"Database maintenance in progress. Please try again in a"
+                              + " few minutes.\"}");
+                  return;
+                }
                 if (!req.getServletPath().startsWith("/assets/") && req.getCookies() != null)
                   for (Cookie c : req.getCookies())
                     if (COOKIE.equals(c.getName())) {

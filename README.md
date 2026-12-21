@@ -4,7 +4,7 @@
 
 Fling is a standalone dating app for adults. Members choose who can discover them. Two likes open a private conversation where either person can suggest a voice date. Sharing a screen is a separate choice during a connected call.
 
-The portraits on the welcome page are fictional examples. Discovery shows registered members only. Use test details and sample images for this portfolio demo. The free Render database expires after 30 days.
+The portraits on the welcome page are fictional examples. Discovery shows registered members only. Use test details and sample images for this portfolio demo. Treat all demo data as temporary.
 
 ## Try it with two accounts
 
@@ -49,8 +49,18 @@ The Maven suite covers authentication, CSRF, profile visibility, mutual likes, d
 
 ## Deploy and operate
 
-Deploy the Dockerfile as a single web service. On Render, set `DATABASE_URL` to the internal URL of a same-region PostgreSQL database. The app initializes the schema on startup and refuses to start on Render without the database variable. Keep credentials out of source control. Optional Google sign-in requires a Google web client with the deployed origin and `GOOGLE_CLIENT_ID`. Username sign-in and key recovery work independently.
+Deploy the Dockerfile as a single web service. Set `DATABASE_URL` as a private environment variable. Use a direct Neon Postgres connection for the schema setup or a same-region internal URL on Render. The application uses a four-connection pool that releases idle connections. The app initializes the schema on startup and refuses to start on Render without the database variable. Keep credentials out of source control. Optional Google sign-in requires a Google web client with the deployed origin and `GOOGLE_CLIENT_ID`. Username sign-in and key recovery work independently.
 
 This is a portfolio demo. Age is self-declared. Reports are recorded without a live moderation team. Chat is stored on the server and is not end-to-end encrypted. Only share a window you intend the other person to see. Direct calls can expose network addresses. HTTPS is required outside localhost. Google STUN helps establish calls. Restrictive networks may need a TURN relay, which is not configured here.
 
 A restart ends calls and requires members to sign in again. Accounts, photos and chats remain in the configured database while it is available. Before public use, provide durable storage and backups, a moderation process, a TURN service and shared signaling for multiple instances.
+
+
+### Moving an existing Fling database
+
+1. Create an empty PostgreSQL database and test the migration on a separate instance. Use a direct endpoint for the migration. Store both URLs in the hosting provider's secret settings.
+2. Deploy the current release on the original database with `FLING_READ_ONLY=true`. Wait for the maintenance page and let in-flight writes finish.
+3. Keep the source URL as `FLING_IMPORT_URL`, set `DATABASE_URL` to the destination and turn off `FLING_READ_ONLY` in the same deployment. Startup reads a consistent snapshot and compares every copied row, including photo bytes, before committing. The migration skips session tickets and advances the message ID sequence.
+4. Check the import completion log and verify the app against the destination. Remove `FLING_IMPORT_URL` from the service. A completion marker prevents accidental reimport on restart. If import fails before the switch, restore the original settings. After new writes reach the destination, reconcile changes before any rollback.
+
+For the integration test, set `FLING_TEST_POSTGRES` to the URL of a local disposable PostgreSQL database and run `mvn verify`. The test creates and removes its own randomly named schemas. It checks rollback, repeated imports, Unicode messages, photos and protection against merging into a populated destination.

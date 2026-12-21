@@ -550,9 +550,22 @@ function App() {
         <small>Opening Fling…</small>
       </div>
     );
+  if (config.maintenance)
+    return (
+      <main className="centered">
+        <Brand />
+        <h2>Back in a few minutes</h2>
+        <p>
+          Fling is moving its database. You can sign in again when the move is
+          complete.
+        </p>
+        <button onClick={init}>Try again</button>
+      </main>
+    );
   if (!me)
     return (
       <Access
+        temporaryStorage={config.temporaryStorage}
         google={config.google}
         logged={(code) => {
           if (code) key(code);
