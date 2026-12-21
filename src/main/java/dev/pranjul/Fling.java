@@ -41,7 +41,9 @@ public class Fling {
     }
 
     record Event(String type,String data){}
+    record Intro(String name, int age, String bio) {}
     static class Room {
+        Intro first, second;
         final String host;
         String guest;
         boolean hostLikes,guestLikes;
@@ -59,6 +61,18 @@ public class Fling {
         rooms.put(id,new Room(s.getId()));
         return id;
     }
+    @PostMapping("/rooms/{id}/profile")
+    synchronized void introduce(@PathVariable UUID id,@RequestBody Intro intro,HttpSession s){
+        Room r=rooms.get(id);
+        if(r==null) throw new ResponseStatusException(NOT_FOUND);
+        if(intro.age<18 || intro.age>110 || intro.name==null || intro.name.isBlank()
+            || intro.name.length()>30 || intro.bio==null || intro.bio.isBlank() || intro.bio.length()>160)
+            throw new ResponseStatusException(BAD_REQUEST);
+        if(r.hostLikes || r.guestLikes)throw new ResponseStatusException(CONFLICT);
+        if(s.getId().equals(r.host))r.first=intro;
+        else if(s.getId().equals(r.guest))r.second=intro;
+        else throw new ResponseStatusException(FORBIDDEN);
+    }
     @PostMapping("/rooms/{id}")
     synchronized Map<String,Object> act(@PathVariable UUID id,@RequestBody Event e,HttpSession s){
         Room r=rooms.get(id);
@@ -71,7 +85,7 @@ public class Fling {
         switch(Objects.toString(e.type,"")){
             case "leave" -> rooms.remove(id);
             case "like" -> {
-                if(r.guest==null)throw new ResponseStatusException(CONFLICT);
+                if(r.first==null || r.second==null)throw new ResponseStatusException(CONFLICT);
                 if(host)r.hostLikes=true;else r.guestLikes=true;
             }
             case "join","poll" -> {}
@@ -86,8 +100,11 @@ public class Fling {
         }
         r.touched=Instant.now();
         boolean poll="poll".equals(e.type);
-        var result=Map.<String,Object>of("host",host,"joined",r.guest!=null,"liked",host?r.hostLikes:r.guestLikes,
-            "matched",r.hostLikes && r.guestLikes,"events",poll?List.copyOf(inbox):List.of());
+        var result=new HashMap<String,Object>();
+        result.put("other", host?r.second:r.first);
+        result.put("introduced", (host?r.first:r.second)!=null);
+        result.putAll(Map.<String,Object>of("host",host,"joined",r.guest!=null,"liked",host?r.hostLikes:r.guestLikes,
+            "matched",r.hostLikes && r.guestLikes,"events",poll?List.copyOf(inbox):List.of()));
         if(poll)inbox.clear();
         return result;
     }
