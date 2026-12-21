@@ -1,5 +1,7 @@
 # Fling · A dating App
 
+[Open Fling · Live dating demo](https://fling-pranjul.onrender.com) · Java 21 · Spring Boot · WebRTC · Docker
+
 A standalone Java 21 implementation inspired by the discovery flow of [the earlier Fling fork](https://github.com/pranjulmishra1283/Fling). All discovery profiles are fictional. Live calls require another person.
 
 ## Try a virtual date
