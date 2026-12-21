@@ -1,4 +1,4 @@
-# Fling · Shared interests and private calls
+# Fling · A dating App
 
 A standalone Java 21 implementation inspired by the discovery flow of [the earlier Fling fork](https://github.com/pranjulmishra1283/Fling). All discovery profiles are fictional. Live calls require another person.
 
